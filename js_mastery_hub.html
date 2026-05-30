@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Mastery Hub — 200 Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #f7c948;
+    --accent2: #ff6b6b;
+    --accent3: #4ecdc4;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --easy: #4ade80;
+    --medium: #facc15;
+    --hard: #f87171;
+    --solved: #4ade80;
+    --attempted: #facc15;
+    --notattempted: #6b6b85;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 64px;
+  }
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .logo span { color: var(--accent); }
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-left: auto;
+  }
+  .stat {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .stat strong { color: var(--text); font-size: 1rem; }
+
+  /* CONTROLS */
+  .controls {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 64px;
+    z-index: 99;
+  }
+  .controls-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem 0.5rem 2.5rem;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 2rem 0.5rem 0.85rem;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b6b85' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .filter-chips {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); color: #0a0a0f; border-color: var(--accent); font-weight: 700; }
+  .chip.easy-chip.active { background: var(--easy); border-color: var(--easy); color: #0a0a0f; }
+  .chip.medium-chip.active { background: var(--medium); border-color: var(--medium); color: #0a0a0f; }
+  .chip.hard-chip.active { background: var(--hard); border-color: var(--hard); color: #0a0a0f; }
+
+  /* MAIN */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+  }
+  .results-info {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .results-info span { color: var(--accent); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead tr {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s;
+  }
+  th:hover { color: var(--accent); }
+  th.sorted { color: var(--accent); }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    cursor: pointer;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(247,201,72,0.04); }
+  td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+  }
+  .num {
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    font-size: 0.72rem;
+    min-width: 36px;
+  }
+  .qname {
+    font-weight: 600;
+    min-width: 180px;
+    max-width: 240px;
+  }
+  .qname a {
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .qname a:hover { color: var(--accent); }
+  .topic-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: rgba(78,205,196,0.12);
+    color: var(--accent3);
+    white-space: nowrap;
+  }
+  .diff-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: 'Space Mono', monospace;
+  }
+  .diff-Easy { background: rgba(74,222,128,0.12); color: var(--easy); }
+  .diff-Medium { background: rgba(250,204,21,0.12); color: var(--medium); }
+  .diff-Hard { background: rgba(248,113,113,0.12); color: var(--hard); }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-Solved .status-dot { background: var(--solved); }
+  .status-Solved { color: var(--solved); }
+  .status-Not.Attempted .status-dot, [class*="status-Not"] .status-dot { background: var(--notattempted); }
+  [class*="status-Not"] { color: var(--notattempted); }
+  .companies {
+    font-size: 0.72rem;
+    color: var(--muted);
+    max-width: 180px;
+    line-height: 1.4;
+  }
+  .complexity {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent3);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 2rem;
+    transform: translateY(24px);
+    transition: transform 0.25s;
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--accent); color: #0a0a0f; }
+  .modal-num { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; }
+  .modal-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem; }
+  .modal-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .modal-field { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; }
+  .modal-field-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+  .modal-field-value { font-size: 0.82rem; line-height: 1.5; color: var(--text); }
+  .modal-field.full { grid-column: span 2; }
+  .modal-link { color: var(--accent); text-decoration: none; font-family: 'Space Mono', monospace; font-size: 0.78rem; }
+  .modal-link:hover { text-decoration: underline; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+  .empty h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media (max-width: 768px) {
+    .header-inner { gap: 1rem; }
+    .stats-bar { gap: 0.75rem; }
+    .main { padding: 1rem; }
+    .modal-grid { grid-template-columns: 1fr; }
+    .modal-field.full { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">JS <span>Mastery</span> Hub</div>
+    <div class="stats-bar">
+      <div class="stat"><strong id="total-count">200</strong>Total</div>
+      <div class="stat"><strong id="solved-count" style="color:var(--easy)">–</strong>Solved</div>
+      <div class="stat"><strong id="easy-count" style="color:var(--easy)">–</strong>Easy</div>
+      <div class="stat"><strong id="med-count" style="color:var(--medium)">–</strong>Medium</div>
+      <div class="stat"><strong id="hard-count" style="color:var(--hard)">–</strong>Hard</div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search" placeholder="Search questions, companies, patterns…">
+    </div>
+    <select id="topic-filter">
+      <option value="">All Topics</option>
+    </select>
+    <select id="status-filter">
+      <option value="">All Status</option>
+      <option value="Solved">✅ Solved</option>
+      <option value="Not Attempted">⬜ Not Attempted</option>
+    </select>
+    <div class="filter-chips">
+      <button class="chip active" data-diff="">All</button>
+      <button class="chip easy-chip" data-diff="Easy">🟢 Easy</button>
+      <button class="chip medium-chip" data-diff="Medium">🟡 Medium</button>
+      <button class="chip hard-chip" data-diff="Hard">🔴 Hard</button>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+  <div class="results-info" id="results-info"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-col="#">#</th>
+          <th data-col="Question Name">Question</th>
+          <th data-col="Topic">Topic</th>
+          <th data-col="Sub-Topic">Sub-Topic</th>
+          <th data-col="Difficulty">Difficulty</th>
+          <th data-col="Status">Status</th>
+          <th data-col="Company Asked In">Companies</th>
+          <th data-col="Pattern Used">Pattern</th>
+          <th data-col="Time Complexity">Time</th>
+          <th data-col="Space Complexity">Space</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="empty" id="empty" style="display:none">
+    <h3>No questions found</h3>
+    <p>Try adjusting your filters or search query.</p>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"#":1,"Question Name":"Two Sum","Topic":"Arrays","Sub-Topic":"Hash Map / Search","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#1 / lc.com/problems/two-sum","Company Asked In":"Amazon, Google, Microsoft, Meta","Pattern Used":"Hash Map Lookup","Concepts Required":"Arrays, Hash Maps","Brute Force Approach":"Nested loops O(n\u00b2)","Optimized Approach":"Hash map single pass","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Solved"},{"#":2,"Question Name":"Best Time to Buy & Sell Stock","Topic":"Arrays","Sub-Topic":"Sliding Window","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#121","Company Asked In":"Amazon, Adobe, Goldman Sachs","Pattern Used":"Sliding Window / Greedy","Concepts Required":"Arrays, Min tracking","Brute Force Approach":"Brute O(n\u00b2)","Optimized Approach":"Track min price, max profit in one pass","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Solved"},{"#":3,"Question Name":"Maximum Subarray (Kadane's)","Topic":"Arrays","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#53","Company Asked In":"Amazon, Microsoft, Meta","Pattern Used":"Kadane's Algorithm","Concepts Required":"DP, Arrays","Brute Force Approach":"Brute O(n\u00b2)","Optimized Approach":"Kadane's DP","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Solved"},{"#":4,"Question Name":"Move Zeroes","Topic":"Arrays","Sub-Topic":"Two Pointers","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#283","Company Asked In":"Microsoft, Adobe","Pattern Used":"Two Pointer","Concepts Required":"Arrays, In-place","Brute Force Approach":"Extra array copy","Optimized Approach":"Two pointer in-place","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":5,"Question Name":"Product of Array Except Self","Topic":"Arrays","Sub-Topic":"Prefix/Suffix","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#238","Company Asked In":"Amazon, Meta, Google","Pattern Used":"Prefix-Suffix Products","Concepts Required":"Arrays, DP","Brute Force Approach":"Extra space left/right arrays","Optimized Approach":"Two-pass prefix/suffix into output array","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":6,"Question Name":"Find Duplicate Number","Topic":"Arrays","Sub-Topic":"Floyd's Cycle","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#287","Company Asked In":"Amazon, Google","Pattern Used":"Floyd's Tortoise & Hare","Concepts Required":"Arrays, Linked-list cycle","Brute Force Approach":"Sort O(n log n)","Optimized Approach":"Floyd's cycle detection O(n) O(1)","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":7,"Question Name":"Rotate Array","Topic":"Arrays","Sub-Topic":"Reverse Trick","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#189","Company Asked In":"Microsoft, Amazon","Pattern Used":"Reverse Sub-array","Concepts Required":"Arrays, Modular arithmetic","Brute Force Approach":"Extra array","Optimized Approach":"Reverse entire \u2192 reverse parts","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":8,"Question Name":"Container With Most Water","Topic":"Arrays","Sub-Topic":"Two Pointers","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#11","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Two Pointer Shrink","Concepts Required":"Greedy, Two pointers","Brute Force Approach":"Brute O(n\u00b2)","Optimized Approach":"Two pointer converge","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":9,"Question Name":"Trapping Rain Water","Topic":"Arrays","Sub-Topic":"Stack / Two Pointer","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#42","Company Asked In":"Amazon, Google, Meta, Flipkart","Pattern Used":"Two Pointer / Stack","Concepts Required":"Stack, DP, Two Pointers","Brute Force Approach":"Brute O(n\u00b2)","Optimized Approach":"Two pointer O(n) O(1)","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":10,"Question Name":"3Sum","Topic":"Arrays","Sub-Topic":"Two Pointers","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#15","Company Asked In":"Amazon, Google, Adobe","Pattern Used":"Sort + Two Pointer","Concepts Required":"Sorting, Two pointer, De-duplication","Brute Force Approach":"Brute O(n\u00b3)","Optimized Approach":"Sort + two pointer O(n\u00b2)","Time Complexity":"O(n\u00b2)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":11,"Question Name":"Merge Intervals","Topic":"Arrays","Sub-Topic":"Interval","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#56","Company Asked In":"Google, Amazon, Microsoft","Pattern Used":"Sort + Merge","Concepts Required":"Sorting, Intervals","Brute Force Approach":"Brute compare all pairs","Optimized Approach":"Sort by start, merge overlaps","Time Complexity":"O(n log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":12,"Question Name":"Spiral Matrix","Topic":"Arrays","Sub-Topic":"Simulation","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#54","Company Asked In":"Amazon, Microsoft","Pattern Used":"Boundary Simulation","Concepts Required":"2D Arrays, Direction arrays","Brute Force Approach":"Recursive","Optimized Approach":"Iterative boundary shrink","Time Complexity":"O(m*n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":13,"Question Name":"Set Matrix Zeroes","Topic":"Arrays","Sub-Topic":"In-place Marking","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#73","Company Asked In":"Amazon, Microsoft","Pattern Used":"First Row/Col as Marker","Concepts Required":"2D Arrays, Space optimization","Brute Force Approach":"Extra O(m+n) space","Optimized Approach":"Use first row/col as flags","Time Complexity":"O(m*n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":14,"Question Name":"Valid Anagram","Topic":"Strings","Sub-Topic":"Frequency Count","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#242","Company Asked In":"Amazon, Google","Pattern Used":"Character Frequency","Concepts Required":"Hash Map, Strings","Brute Force Approach":"Sort both O(n log n)","Optimized Approach":"Char frequency map O(n)","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":15,"Question Name":"Longest Substring Without Repeating","Topic":"Strings","Sub-Topic":"Sliding Window","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#3","Company Asked In":"Amazon, Adobe, Meta","Pattern Used":"Sliding Window + Set","Concepts Required":"Hash Map, Two pointers","Brute Force Approach":"Brute O(n\u00b3)","Optimized Approach":"Sliding window O(n)","Time Complexity":"O(n)","Space Complexity":"O(min(m,n))","Status":"Not Attempted"},{"#":16,"Question Name":"Longest Palindromic Substring","Topic":"Strings","Sub-Topic":"Expand Around Center","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#5","Company Asked In":"Amazon, Microsoft, Uber","Pattern Used":"Expand Around Center","Concepts Required":"DP, String manipulation","Brute Force Approach":"Brute O(n\u00b3)","Optimized Approach":"Expand center O(n\u00b2) / Manacher O(n)","Time Complexity":"O(n\u00b2)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":17,"Question Name":"Valid Parentheses","Topic":"Strings","Sub-Topic":"Stack","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#20","Company Asked In":"Amazon, Google, Bloomberg","Pattern Used":"Stack Matching","Concepts Required":"Stack, Hash Map","Brute Force Approach":"Count-based (wrong)","Optimized Approach":"Stack push/pop","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":18,"Question Name":"Group Anagrams","Topic":"Strings","Sub-Topic":"Hash Map","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#49","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Sorted Key Grouping","Concepts Required":"Hash Map, Sorting","Brute Force Approach":"Brute compare each pair","Optimized Approach":"Sort each word as key","Time Complexity":"O(n*k log k)","Space Complexity":"O(n*k)","Status":"Not Attempted"},{"#":19,"Question Name":"String Compression","Topic":"Strings","Sub-Topic":"Two Pointers","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#443","Company Asked In":"Microsoft, Amazon","Pattern Used":"Count & Write In-place","Concepts Required":"Two pointers, Strings","Brute Force Approach":"Extra string build","Optimized Approach":"In-place two pointer","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":20,"Question Name":"Implement strStr / Needle in Haystack","Topic":"Strings","Sub-Topic":"KMP / Sliding Window","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#28","Company Asked In":"Amazon, Microsoft","Pattern Used":"KMP / Rabin-Karp","Concepts Required":"String matching, KMP","Brute Force Approach":"Brute O(m*n)","Optimized Approach":"KMP O(m+n)","Time Complexity":"O(m+n)","Space Complexity":"O(m)","Status":"Not Attempted"},{"#":21,"Question Name":"Reverse Words in String","Topic":"Strings","Sub-Topic":"Two Pointers","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#151","Company Asked In":"Amazon, Microsoft, Google","Pattern Used":"Split & Reverse / In-place","Concepts Required":"String manipulation","Brute Force Approach":"Split + reverse array","Optimized Approach":"Two pointer in-place","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":22,"Question Name":"Count and Say","Topic":"Strings","Sub-Topic":"Simulation","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#38","Company Asked In":"Google, Amazon","Pattern Used":"Run Length Encoding","Concepts Required":"String simulation","Brute Force Approach":"Recursion","Optimized Approach":"Iterative simulation","Time Complexity":"O(n * 2^n)","Space Complexity":"O(2^n)","Status":"Not Attempted"},{"#":23,"Question Name":"Decode String","Topic":"Strings","Sub-Topic":"Stack","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#394","Company Asked In":"Google, Amazon, Atlassian","Pattern Used":"Stack for Nesting","Concepts Required":"Stack, Recursion","Brute Force Approach":"Recursion","Optimized Approach":"Stack-based O(output_length)","Time Complexity":"O(max_output)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":24,"Question Name":"Minimum Window Substring","Topic":"Strings","Sub-Topic":"Sliding Window","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#76","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Sliding Window + Freq Map","Concepts Required":"Hash Map, Two pointers","Brute Force Approach":"Brute O(n\u00b2)","Optimized Approach":"Sliding window O(n)","Time Complexity":"O(n)","Space Complexity":"O(k)","Status":"Not Attempted"},{"#":25,"Question Name":"Word Search","Topic":"Strings","Sub-Topic":"DFS Backtracking","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#79","Company Asked In":"Amazon, Microsoft","Pattern Used":"DFS + Backtrack","Concepts Required":"Backtracking, 2D DFS","Brute Force Approach":"Brute all paths","Optimized Approach":"DFS with visited marking","Time Complexity":"O(m*n*4^L)","Space Complexity":"O(L)","Status":"Not Attempted"},{"#":26,"Question Name":"Deep Clone Object","Topic":"Objects","Sub-Topic":"Recursion","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Flipkart, Razorpay","Pattern Used":"Recursive Clone","Concepts Required":"typeof, Arrays, Circular refs","Brute Force Approach":"JSON.parse/stringify","Optimized Approach":"Recursive with WeakMap for cycles","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":27,"Question Name":"Flatten Nested Object","Topic":"Objects","Sub-Topic":"Recursion","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Swiggy, Meesho","Pattern Used":"Recursive Flatten","Concepts Required":"Recursion, Object.keys","Brute Force Approach":"Iterative stack","Optimized Approach":"Recursive dot-notation keys","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":28,"Question Name":"Debounce Function","Topic":"Objects / Closures","Sub-Topic":"Closure + Timer","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Amazon, Google, Swiggy","Pattern Used":"Closure + setTimeout","Concepts Required":"Closures, this, timers","Brute Force Approach":"No debounce (naive)","Optimized Approach":"Closure returning fn with clearTimeout","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":29,"Question Name":"Throttle Function","Topic":"Objects / Closures","Sub-Topic":"Closure + Timer","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Google, Uber","Pattern Used":"Closure + Flag/Timestamp","Concepts Required":"Closures, Date.now, timers","Brute Force Approach":"No throttle","Optimized Approach":"Closure with lastCall timestamp","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":30,"Question Name":"Memoize Function","Topic":"Closures","Sub-Topic":"Closure + Cache","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta, Razorpay","Pattern Used":"Closure + Hash Map Cache","Concepts Required":"Closures, Serialization","Brute Force Approach":"No cache","Optimized Approach":"Closure with Map/WeakMap cache","Time Complexity":"O(1) per hit","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":31,"Question Name":"Curry Function","Topic":"Closures","Sub-Topic":"Higher-Order Functions","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Google, Flipkart","Pattern Used":"Currying via Closure","Concepts Required":"Closures, Function.length, Recursion","Brute Force Approach":"Manual partial application","Optimized Approach":"Recursive curry checking arg count","Time Complexity":"O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":32,"Question Name":"Compose / Pipe Functions","Topic":"Closures","Sub-Topic":"Functional Programming","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Razorpay, Meesho","Pattern Used":"reduceRight / reduce","Concepts Required":"Higher-order functions, Array.reduce","Brute Force Approach":"Manual chaining","Optimized Approach":"compose = reduceRight, pipe = reduce","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":33,"Question Name":"Implement bind()","Topic":"Prototypes","Sub-Topic":"Prototype / Call-Apply","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Microsoft, Flipkart","Pattern Used":"Prototype + apply","Concepts Required":"Prototypes, this, apply, new","Brute Force Approach":"Naive closure","Optimized Approach":"Polyfill with new-call guard","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":34,"Question Name":"Implement call()","Topic":"Prototypes","Sub-Topic":"Prototype / this","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Flipkart","Pattern Used":"Symbol key trick","Concepts Required":"this, Prototype","Brute Force Approach":"Using bind","Optimized Approach":"Symbol temp prop on context","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":35,"Question Name":"Implement apply()","Topic":"Prototypes","Sub-Topic":"Prototype / this","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Flipkart","Pattern Used":"Symbol key trick","Concepts Required":"this, Prototype, Spread","Brute Force Approach":"Using bind","Optimized Approach":"Symbol temp prop + spread args","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":36,"Question Name":"Implement new Operator","Topic":"Prototypes","Sub-Topic":"Prototype Chain","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Microsoft","Pattern Used":"Object.create + call","Concepts Required":"Prototypes, Object.create","Brute Force Approach":"Using new directly","Optimized Approach":"Create obj, set proto, call ctor","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":37,"Question Name":"Implement Object.create()","Topic":"Prototypes","Sub-Topic":"Prototype Chain","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Microsoft","Pattern Used":"Constructor Prototype","Concepts Required":"Prototype chain","Brute Force Approach":"JSON methods","Optimized Approach":"Temporary ctor function trick","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":38,"Question Name":"Implement instanceof","Topic":"Prototypes","Sub-Topic":"Prototype Chain","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Flipkart","Pattern Used":"Prototype Chain Walk","Concepts Required":"__proto__, prototype","Brute Force Approach":"typeof check","Optimized Approach":"Walk __proto__ chain","Time Complexity":"O(depth)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":39,"Question Name":"Prototype Chain Explained","Topic":"Prototypes","Sub-Topic":"Prototype Chain","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Microsoft, Google","Pattern Used":"Prototype Chain","Concepts Required":"__proto__, Object.getPrototypeOf","Brute Force Approach":"N/A \u2013 concept","Optimized Approach":"N/A \u2013 understanding","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":40,"Question Name":"Class vs Prototype","Topic":"Prototypes","Sub-Topic":"OOP in JS","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, TCS","Pattern Used":"Syntactic Sugar","Concepts Required":"class, prototype, this","Brute Force Approach":"","Optimized Approach":"","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":41,"Question Name":"Promise.all Polyfill","Topic":"Async JS / Promises","Sub-Topic":"Polyfills","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Razorpay, Paytm","Pattern Used":"Counter + resolve/reject","Concepts Required":"Promises, closures, counters","Brute Force Approach":"Using native","Optimized Approach":"Manual counter, reject on first failure","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":42,"Question Name":"Promise.allSettled Polyfill","Topic":"Async JS / Promises","Sub-Topic":"Polyfills","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Swiggy","Pattern Used":"Counter + status objects","Concepts Required":"Promises, closures","Brute Force Approach":"Using native","Optimized Approach":"Track fulfilled/rejected with counter","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":43,"Question Name":"Promise.race Polyfill","Topic":"Async JS / Promises","Sub-Topic":"Polyfills","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Flipkart","Pattern Used":"First Settled Wins","Concepts Required":"Promises, closures","Brute Force Approach":"Using native","Optimized Approach":"Loop + resolve/reject on first settle","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":44,"Question Name":"Promise.any Polyfill","Topic":"Async JS / Promises","Sub-Topic":"Polyfills","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"All-Reject AggregateError","Concepts Required":"Promises, AggregateError","Brute Force Approach":"Using native","Optimized Approach":"Track rejections, resolve on first fulfill","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":45,"Question Name":"Async Waterfall","Topic":"Async JS / Promises","Sub-Topic":"Chaining","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Uber, Zomato","Pattern Used":"Promise Chaining","Concepts Required":"async/await, reduce","Brute Force Approach":"Callback hell","Optimized Approach":"reduce over async fns with await","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":46,"Question Name":"Retry Promise N Times","Topic":"Async JS / Promises","Sub-Topic":"Error Handling","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Microsoft","Pattern Used":"Recursive Retry","Concepts Required":"Recursion, Promises","Brute Force Approach":"No retry","Optimized Approach":"Recursive fn, n-- on fail","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":47,"Question Name":"Promise Queue / Concurrency Limit","Topic":"Async JS / Promises","Sub-Topic":"Concurrency","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Uber, Razorpay","Pattern Used":"Semaphore Pattern","Concepts Required":"Promises, queues, concurrency","Brute Force Approach":"Run all at once","Optimized Approach":"Pool with running counter","Time Complexity":"O(n)","Space Complexity":"O(limit)","Status":"Not Attempted"},{"#":48,"Question Name":"Event Loop Explanation","Topic":"Async JS","Sub-Topic":"Core Concepts","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every company","Pattern Used":"Call Stack + Queues","Concepts Required":"Event loop, micro/macro tasks","Brute Force Approach":"N/A \u2013 concept","Optimized Approach":"N/A \u2013 understanding","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":49,"Question Name":"Microtask vs Macrotask","Topic":"Async JS","Sub-Topic":"Core Concepts","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Amazon, Meta","Pattern Used":"Queue Priority","Concepts Required":"Promise.then, setTimeout, queueMicrotask","Brute Force Approach":"","Optimized Approach":"","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":50,"Question Name":"Implement async/await from scratch","Topic":"Async JS","Sub-Topic":"Generator-based","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"Generator + co()","Concepts Required":"Generators, Iterators, Promises","Brute Force Approach":"","Optimized Approach":"Generator-based co() pattern","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":51,"Question Name":"Flatten Array","Topic":"Arrays","Sub-Topic":"Recursion","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#2625 / Custom","Company Asked In":"Swiggy, Razorpay","Pattern Used":"Recursive / flat()","Concepts Required":"Recursion, Array.flat","Brute Force Approach":"JSON.stringify hack","Optimized Approach":"Recursive spread or Array.prototype.flat","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":52,"Question Name":"Array.prototype.map Polyfill","Topic":"Arrays / Polyfills","Sub-Topic":"Polyfills","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Flipkart, Microsoft","Pattern Used":"Iterate + push","Concepts Required":"Prototypes, this, callbacks","Brute Force Approach":"Using native map","Optimized Approach":"forEach with callback","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":53,"Question Name":"Array.prototype.filter Polyfill","Topic":"Arrays / Polyfills","Sub-Topic":"Polyfills","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Flipkart","Pattern Used":"Iterate + condition","Concepts Required":"Prototypes, this, callbacks","Brute Force Approach":"Using native filter","Optimized Approach":"forEach + push if predicate","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":54,"Question Name":"Array.prototype.reduce Polyfill","Topic":"Arrays / Polyfills","Sub-Topic":"Polyfills","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Razorpay","Pattern Used":"Accumulator Loop","Concepts Required":"Prototypes, this, initialValue edge case","Brute Force Approach":"Using native reduce","Optimized Approach":"Loop with accumulator + initialValue guard","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":55,"Question Name":"Flatten Array to Depth","Topic":"Arrays","Sub-Topic":"Recursion / Stack","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#2625","Company Asked In":"Swiggy, Amazon","Pattern Used":"Recursive Depth Tracking","Concepts Required":"Recursion, Spread","Brute Force Approach":"flat(Infinity)","Optimized Approach":"Recursive with depth param","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":56,"Question Name":"Chunk Array","Topic":"Arrays","Sub-Topic":"Sliding Window","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#2677 / Custom","Company Asked In":"Flipkart, Meesho","Pattern Used":"Slice + Push","Concepts Required":"Array.slice, Math.ceil","Brute Force Approach":"Manual index","Optimized Approach":"slice in loop","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":57,"Question Name":"Find All Permutations of String","Topic":"Strings / Recursion","Sub-Topic":"Backtracking","Difficulty":"Medium","Platform":"Custom / LeetCode","Problem No./Link":"#46 variant","Company Asked In":"Amazon, Microsoft","Pattern Used":"Backtracking","Concepts Required":"Recursion, Backtracking","Brute Force Approach":"Iterative (complex)","Optimized Approach":"Recursive swap + backtrack","Time Complexity":"O(n*n!)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":58,"Question Name":"Fibonacci (Memoized)","Topic":"Recursion","Sub-Topic":"DP Memoization","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#509","Company Asked In":"Every company","Pattern Used":"Memoization","Concepts Required":"Recursion, Closures, Maps","Brute Force Approach":"Naive recursion O(2^n)","Optimized Approach":"Memoized O(n) / Iterative O(n) O(1)","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":59,"Question Name":"Power of Number (Fast Exponentiation)","Topic":"Recursion","Sub-Topic":"Divide & Conquer","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#50","Company Asked In":"Amazon, Google","Pattern Used":"Divide & Conquer","Concepts Required":"Recursion, Bit manipulation","Brute Force Approach":"Loop O(n)","Optimized Approach":"Recursive halving O(log n)","Time Complexity":"O(log n)","Space Complexity":"O(log n)","Status":"Not Attempted"},{"#":60,"Question Name":"Binary Search","Topic":"DSA","Sub-Topic":"Divide & Conquer","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#704","Company Asked In":"Every company","Pattern Used":"Two-pointer Halving","Concepts Required":"Sorted arrays, Pointers","Brute Force Approach":"Linear search O(n)","Optimized Approach":"Binary search O(log n)","Time Complexity":"O(log n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":61,"Question Name":"Search in Rotated Sorted Array","Topic":"DSA / Arrays","Sub-Topic":"Modified Binary Search","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#33","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Modified Binary Search","Concepts Required":"Binary search variants","Brute Force Approach":"Linear scan","Optimized Approach":"Identify sorted half, binary search","Time Complexity":"O(log n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":62,"Question Name":"Merge Sorted Arrays","Topic":"DSA / Arrays","Sub-Topic":"Two Pointers","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#88","Company Asked In":"Amazon, Microsoft","Pattern Used":"Two Pointer Merge","Concepts Required":"Two pointers, In-place","Brute Force Approach":"Extra array","Optimized Approach":"In-place from end","Time Complexity":"O(m+n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":63,"Question Name":"Valid BST","Topic":"DSA / Trees","Sub-Topic":"Tree Traversal","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#98","Company Asked In":"Amazon, Microsoft, Google","Pattern Used":"Inorder + Bounds","Concepts Required":"BST, Recursion, Inorder traversal","Brute Force Approach":"Inorder sort check","Optimized Approach":"Min-max bounds recursion","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":64,"Question Name":"Level Order Traversal (BFS)","Topic":"DSA / Trees","Sub-Topic":"BFS Queue","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#102","Company Asked In":"Amazon, Google","Pattern Used":"BFS Queue","Concepts Required":"Queues, Trees","Brute Force Approach":"DFS","Optimized Approach":"BFS with queue","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":65,"Question Name":"Maximum Depth of Binary Tree","Topic":"DSA / Trees","Sub-Topic":"DFS Recursion","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#104","Company Asked In":"Amazon, Microsoft, Adobe","Pattern Used":"DFS Recursion","Concepts Required":"Trees, Recursion","Brute Force Approach":"BFS counting levels","Optimized Approach":"1 + max(left, right)","Time Complexity":"O(n)","Space Complexity":"O(h)","Status":"Not Attempted"},{"#":66,"Question Name":"Invert Binary Tree","Topic":"DSA / Trees","Sub-Topic":"DFS Recursion","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#226","Company Asked In":"Amazon, Google, Adobe","Pattern Used":"Recursive Swap","Concepts Required":"Trees, Recursion","Brute Force Approach":"Iterative BFS","Optimized Approach":"Swap children recursively","Time Complexity":"O(n)","Space Complexity":"O(h)","Status":"Not Attempted"},{"#":67,"Question Name":"LRU Cache","Topic":"DSA / Design","Sub-Topic":"Hash Map + DLL","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#146","Company Asked In":"Amazon, Google, Meta, Uber","Pattern Used":"HashMap + Doubly Linked List","Concepts Required":"HashMap, DLL, O(1) ops","Brute Force Approach":"Naive OrderedMap","Optimized Approach":"HashMap + DLL for O(1) get/put","Time Complexity":"O(1)","Space Complexity":"O(capacity)","Status":"Not Attempted"},{"#":68,"Question Name":"Implement Stack using Queue","Topic":"DSA","Sub-Topic":"Queue / Stack","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#225","Company Asked In":"Amazon, Microsoft","Pattern Used":"Two Queue Rotate","Concepts Required":"Queues, Stacks","Brute Force Approach":"Just use array","Optimized Approach":"Two queues with rotate on push","Time Complexity":"O(n) push","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":69,"Question Name":"Implement Queue using Stack","Topic":"DSA","Sub-Topic":"Queue / Stack","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#232","Company Asked In":"Amazon, Microsoft","Pattern Used":"Lazy Transfer","Concepts Required":"Stacks, Queues","Brute Force Approach":"Just use array","Optimized Approach":"Two stacks, lazy transfer on dequeue","Time Complexity":"Amortized O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":70,"Question Name":"Linked List Cycle Detection","Topic":"DSA","Sub-Topic":"Floyd's Cycle","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#141","Company Asked In":"Amazon, Microsoft, Adobe","Pattern Used":"Floyd's Two Pointers","Concepts Required":"Linked list, Two pointers","Brute Force Approach":"HashSet O(n) space","Optimized Approach":"Floyd's tortoise/hare O(1) space","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":71,"Question Name":"Reverse Linked List","Topic":"DSA","Sub-Topic":"Linked List","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#206","Company Asked In":"Amazon, Microsoft, Google","Pattern Used":"Iterative 3-pointer","Concepts Required":"Linked list, Pointer manipulation","Brute Force Approach":"Recursive","Optimized Approach":"Iterative prev/curr/next","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":72,"Question Name":"Merge Two Sorted Linked Lists","Topic":"DSA","Sub-Topic":"Linked List","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#21","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"Two Pointer Merge","Concepts Required":"Linked list, Two pointers","Brute Force Approach":"Extra array","Optimized Approach":"Dummy head + merge pointers","Time Complexity":"O(m+n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":73,"Question Name":"Detect Middle of Linked List","Topic":"DSA","Sub-Topic":"Linked List","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#876","Company Asked In":"Amazon, Adobe","Pattern Used":"Slow/Fast Pointer","Concepts Required":"Two pointers","Brute Force Approach":"Count length, go to n/2","Optimized Approach":"Slow/Fast pointer","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":74,"Question Name":"Climbing Stairs","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#70","Company Asked In":"Amazon, Google, Adobe","Pattern Used":"DP / Fibonacci","Concepts Required":"DP, Fibonacci","Brute Force Approach":"Recursion O(2^n)","Optimized Approach":"DP table O(n) / O(1) vars","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":75,"Question Name":"House Robber","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#198","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"DP No-Adjacent","Concepts Required":"DP","Brute Force Approach":"Recursion","Optimized Approach":"DP: max(rob, skip) per house","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":76,"Question Name":"Coin Change","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#322","Company Asked In":"Amazon, Google, Flipkart","Pattern Used":"Bottom-up DP","Concepts Required":"DP, BFS","Brute Force Approach":"Recursion TLE","Optimized Approach":"Bottom-up DP table","Time Complexity":"O(n*amount)","Space Complexity":"O(amount)","Status":"Not Attempted"},{"#":77,"Question Name":"Word Break","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#139","Company Asked In":"Amazon, Google, Facebook","Pattern Used":"DP + Set Lookup","Concepts Required":"DP, Hash Set, Trie","Brute Force Approach":"Backtrack TLE","Optimized Approach":"DP boolean array","Time Complexity":"O(n\u00b2)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":78,"Question Name":"Number of Islands","Topic":"DSA / Graphs","Sub-Topic":"BFS/DFS Grid","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#200","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"DFS/BFS Flood Fill","Concepts Required":"Graphs, DFS, BFS, Union-Find","Brute Force Approach":"Brute mark visited extra","Optimized Approach":"DFS/BFS in-place mark '0'","Time Complexity":"O(m*n)","Space Complexity":"O(m*n)","Status":"Not Attempted"},{"#":79,"Question Name":"Clone Graph","Topic":"DSA / Graphs","Sub-Topic":"BFS + HashMap","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#133","Company Asked In":"Amazon, Google","Pattern Used":"BFS + Clone Map","Concepts Required":"Graphs, BFS, HashMap","Brute Force Approach":"DFS","Optimized Approach":"BFS with node clone map","Time Complexity":"O(V+E)","Space Complexity":"O(V)","Status":"Not Attempted"},{"#":80,"Question Name":"Course Schedule (Topological Sort)","Topic":"DSA / Graphs","Sub-Topic":"Topological Sort","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#207","Company Asked In":"Amazon, Google, Uber","Pattern Used":"Kahn's / DFS Cycle","Concepts Required":"Graphs, Topological sort, Cycle detection","Brute Force Approach":"DFS brute","Optimized Approach":"Kahn's BFS or DFS coloring","Time Complexity":"O(V+E)","Space Complexity":"O(V+E)","Status":"Not Attempted"},{"#":81,"Question Name":"Implement EventEmitter","Topic":"DOM / Node","Sub-Topic":"Observer Pattern","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Swiggy, Razorpay","Pattern Used":"Observer / Pub-Sub","Concepts Required":"Maps, Closures, Arrays","Brute Force Approach":"Global handlers","Optimized Approach":"Map of event\u2192callbacks, on/off/emit","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":82,"Question Name":"Implement Virtual DOM Diffing","Topic":"DOM","Sub-Topic":"Tree Diffing","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Flipkart, Meesho","Pattern Used":"Recursive Tree Diff","Concepts Required":"Recursion, DOM, Keys","Brute Force Approach":"Full re-render","Optimized Approach":"Recursive children diff with keys","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":83,"Question Name":"Drag & Drop Component","Topic":"DOM","Sub-Topic":"Browser APIs","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Amazon","Pattern Used":"Event Listeners","Concepts Required":"DragEvent API, State","Brute Force Approach":"No JS approach","Optimized Approach":"dragstart/dragover/drop events","Time Complexity":"O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":84,"Question Name":"Infinite Scroll","Topic":"DOM / Network","Sub-Topic":"Intersection Observer","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Swiggy, Zomato","Pattern Used":"Intersection Observer API","Concepts Required":"IntersectionObserver, fetch, pagination","Brute Force Approach":"scroll event listener","Optimized Approach":"IntersectionObserver on sentinel","Time Complexity":"O(1) per load","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":85,"Question Name":"Star Rating Component","Topic":"DOM","Sub-Topic":"State + Events","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Razorpay","Pattern Used":"State Toggle","Concepts Required":"Event delegation, CSS classes","Brute Force Approach":"Separate listeners per star","Optimized Approach":"Event delegation on container","Time Complexity":"O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":86,"Question Name":"Autocomplete / Typeahead","Topic":"DOM / Strings","Sub-Topic":"Trie / Filtering","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Amazon, Flipkart","Pattern Used":"Trie / Filter + Debounce","Concepts Required":"Trie, Debounce, Fetch","Brute Force Approach":"Linear filter each key","Optimized Approach":"Trie for prefix + debounce API","Time Complexity":"O(prefix_len)","Space Complexity":"O(total_chars)","Status":"Not Attempted"},{"#":87,"Question Name":"Implement Lodash _.get","Topic":"Objects","Sub-Topic":"Path Parsing","Difficulty":"Medium","Platform":"Custom / LeetCode","Problem No./Link":"Custom / #2694","Company Asked In":"Amazon, Microsoft","Pattern Used":"String Path Split","Concepts Required":"String.split, Array.reduce","Brute Force Approach":"JSON.parse trick","Optimized Approach":"Split path, reduce on object","Time Complexity":"O(depth)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":88,"Question Name":"Implement Lodash _.set","Topic":"Objects","Sub-Topic":"Path Parsing","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Microsoft","Pattern Used":"String Path Split + Assign","Concepts Required":"Recursion, Path parsing","Brute Force Approach":"eval() hack","Optimized Approach":"Split path, recursive assign","Time Complexity":"O(depth)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":89,"Question Name":"Deep Equal (isEqual)","Topic":"Objects","Sub-Topic":"Recursion","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Razorpay","Pattern Used":"Recursive Compare","Concepts Required":"typeof, Array.isArray, Recursion","Brute Force Approach":"JSON.stringify (fails circular)","Optimized Approach":"Recursive key/value compare","Time Complexity":"O(n)","Space Complexity":"O(depth)","Status":"Not Attempted"},{"#":90,"Question Name":"Observable / RxJS-like","Topic":"Async JS","Sub-Topic":"Observer Pattern","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Razorpay","Pattern Used":"Observer + Operators","Concepts Required":"Closures, Generators, Iterators","Brute Force Approach":"EventEmitter only","Optimized Approach":"subscribe/next/error/complete + map/filter","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":91,"Question Name":"Implement setTimeout from scratch","Topic":"Async JS","Sub-Topic":"Browser APIs","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"requestAnimationFrame","Concepts Required":"rAF, Date.now, Closures","Brute Force Approach":"setInterval polyfill","Optimized Approach":"rAF-based loop checking timestamps","Time Complexity":"O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":92,"Question Name":"Implement setInterval Polyfill","Topic":"Async JS","Sub-Topic":"Timer Polyfills","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Microsoft","Pattern Used":"Recursive setTimeout","Concepts Required":"Closures, Recursion","Brute Force Approach":"setInterval directly","Optimized Approach":"Recursive setTimeout-based","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":93,"Question Name":"Flatten Promise Chain","Topic":"Async JS","Sub-Topic":"Chaining","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Razorpay","Pattern Used":"reduce to chain","Concepts Required":"Array.reduce, Promises","Brute Force Approach":"Nested .then","Optimized Approach":"reduce with chained .then","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":94,"Question Name":"Task Scheduler with Concurrency","Topic":"Async JS","Sub-Topic":"Concurrency","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Uber","Pattern Used":"Priority Queue + Worker Pool","Concepts Required":"Heaps, Queues, Promises","Brute Force Approach":"Run all at once","Optimized Approach":"Min-heap priority + concurrency pool","Time Complexity":"O(n log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":95,"Question Name":"Implement JSON.stringify","Topic":"Strings / Objects","Sub-Topic":"Serialization","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"Recursive Stringify","Concepts Required":"typeof, Recursion, Edge cases","Brute Force Approach":"Native JSON","Optimized Approach":"Handle null/array/object/string/bool/undefined","Time Complexity":"O(n)","Space Complexity":"O(depth)","Status":"Not Attempted"},{"#":96,"Question Name":"Implement JSON.parse","Topic":"Strings / Objects","Sub-Topic":"Parsing","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"Recursive Descent Parser","Concepts Required":"Parsing, Recursion, State machine","Brute Force Approach":"eval() \u2013 unsafe","Optimized Approach":"Hand-written recursive descent parser","Time Complexity":"O(n)","Space Complexity":"O(depth)","Status":"Not Attempted"},{"#":97,"Question Name":"Publish-Subscribe Pattern","Topic":"Design Patterns","Sub-Topic":"Observer","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Razorpay, Swiggy","Pattern Used":"Map of topics \u2192 subs","Concepts Required":"Closures, Maps, WeakMaps","Brute Force Approach":"Direct coupling","Optimized Approach":"Pub/sub bus with subscribe/publish/unsubscribe","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":98,"Question Name":"Observer Pattern in JS","Topic":"Design Patterns","Sub-Topic":"Observer","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Adobe, Paytm","Pattern Used":"Subject + Observer interface","Concepts Required":"Classes, Closures","Brute Force Approach":"Global events","Optimized Approach":"Subject.addObserver/notify","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":99,"Question Name":"Proxy Object","Topic":"Advanced JS","Sub-Topic":"Meta-programming","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"Reflect + Proxy traps","Concepts Required":"Proxy, Reflect, Traps","Brute Force Approach":"Object.defineProperty","Optimized Approach":"new Proxy(target, handler) with get/set traps","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":100,"Question Name":"WeakMap vs Map","Topic":"Advanced JS","Sub-Topic":"Memory Management","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every company","Pattern Used":"Garbage Collection","Concepts Required":"WeakMap, GC, Strong/weak refs","Brute Force Approach":"N/A \u2013 concept","Optimized Approach":"N/A \u2013 understanding","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":101,"Question Name":"Symbol Usage","Topic":"Advanced JS","Sub-Topic":"ES6+ Features","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Microsoft","Pattern Used":"Unique Keys","Concepts Required":"Symbol, Well-known Symbols","Brute Force Approach":"","Optimized Approach":"","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":102,"Question Name":"Generator Functions","Topic":"Advanced JS","Sub-Topic":"Iterators/Generators","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta, Netflix","Pattern Used":"yield state machine","Concepts Required":"Generators, Iterators","Brute Force Approach":"Normal functions","Optimized Approach":"function* with yield + next()","Time Complexity":"O(1) per next","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":103,"Question Name":"Iterator Protocol","Topic":"Advanced JS","Sub-Topic":"Iterators","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"[Symbol.iterator]","Concepts Required":"Iterators, Protocols","Brute Force Approach":"","Optimized Approach":"Implement [Symbol.iterator] on object","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":104,"Question Name":"Tagged Template Literals","Topic":"Advanced JS","Sub-Topic":"ES6+ Features","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Razorpay, Swiggy","Pattern Used":"Template tag function","Concepts Required":"Tagged templates, Strings","Brute Force Approach":"String concat","Optimized Approach":"Tag function (strings, ...values)","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":105,"Question Name":"Reflect API","Topic":"Advanced JS","Sub-Topic":"Meta-programming","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"Reflect methods","Concepts Required":"Reflect, Proxy","Brute Force Approach":"Direct property access","Optimized Approach":"Reflect.get/set/has/deleteProperty","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":106,"Question Name":"Object.defineProperty","Topic":"Advanced JS","Sub-Topic":"Property Descriptors","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Uber","Pattern Used":"Property Descriptors","Concepts Required":"writable, enumerable, configurable, get/set","Brute Force Approach":"Direct assignment","Optimized Approach":"Object.defineProperty with descriptor","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":107,"Question Name":"Getters and Setters","Topic":"Advanced JS","Sub-Topic":"Property Descriptors","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Microsoft","Pattern Used":"get/set syntax","Concepts Required":"OOP, Encapsulation","Brute Force Approach":"Direct properties","Optimized Approach":"Class or object literal get/set","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":108,"Question Name":"Prototype Inheritance","Topic":"Prototypes","Sub-Topic":"Inheritance","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Microsoft, Flipkart","Pattern Used":"Prototype Chain","Concepts Required":"Object.create, __proto__","Brute Force Approach":"Class syntax only","Optimized Approach":"Object.create based inheritance","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":109,"Question Name":"Class Private Fields","Topic":"Advanced JS","Sub-Topic":"ES2022","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"#field syntax","Concepts Required":"Private fields, WeakMap fallback","Brute Force Approach":"Naming convention _","Optimized Approach":"#privateField declaration","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":110,"Question Name":"Optional Chaining & Nullish Coalescing","Topic":"Advanced JS","Sub-Topic":"ES2020","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every company","Pattern Used":"?. and ?? operators","Concepts Required":"Null safety, Short-circuit","Brute Force Approach":"Nested ternaries","Optimized Approach":"?. and ?? with edge cases","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":111,"Question Name":"Implement _.once","Topic":"Closures","Sub-Topic":"Function Wrapping","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Google","Pattern Used":"Called-flag Closure","Concepts Required":"Closures, Flags","Brute Force Approach":"Global flag","Optimized Approach":"Closure with called flag + stored result","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":112,"Question Name":"Implement _.before & _.after","Topic":"Closures","Sub-Topic":"Function Wrapping","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon","Pattern Used":"Counter Closure","Concepts Required":"Closures, Counters","Brute Force Approach":"","Optimized Approach":"Closure with counter checking n","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":113,"Question Name":"Partial Application","Topic":"Closures","Sub-Topic":"Higher-Order Functions","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Razorpay","Pattern Used":"bind() or Closure","Concepts Required":"Closures, Rest params","Brute Force Approach":"bind-only","Optimized Approach":"Closure returning fn with pre-filled args","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":114,"Question Name":"Function Chaining (jQuery-like)","Topic":"Closures / OOP","Sub-Topic":"Method Chaining","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Razorpay","Pattern Used":"Return this","Concepts Required":"Classes, Method chaining","Brute Force Approach":"Separate calls","Optimized Approach":"Each method returns this","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":115,"Question Name":"LazyMan (Interview Classic)","Topic":"Closures / Async","Sub-Topic":"Queue + Deferred","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Microsoft, Google, Tencent","Pattern Used":"Task Queue + setTimeout 0","Concepts Required":"Closures, Queues, setTimeout","Brute Force Approach":"Sync execution","Optimized Approach":"Task queue, flushed with setTimeout(0)","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":116,"Question Name":"Rate Limiter","Topic":"Async JS / Design","Sub-Topic":"Concurrency","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Uber, Stripe","Pattern Used":"Token Bucket / Sliding Window","Concepts Required":"Queues, Timestamps, Closures","Brute Force Approach":"No rate limiting","Optimized Approach":"Token bucket or sliding window log","Time Complexity":"O(1)","Space Complexity":"O(window)","Status":"Not Attempted"},{"#":117,"Question Name":"Express Middleware Clone","Topic":"Node.js","Sub-Topic":"Middleware Pattern","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Zomato","Pattern Used":"next() chain","Concepts Required":"Closures, Arrays, Function composition","Brute Force Approach":"Monolithic handler","Optimized Approach":"Array of fns, next() advances index","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":118,"Question Name":"Build a Promise from scratch","Topic":"Async JS / Polyfills","Sub-Topic":"Polyfills","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"State Machine + Callbacks","Concepts Required":"State machine, Microtasks","Brute Force Approach":"Using native","Optimized Approach":"States: pending/fulfilled/rejected + thenables","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":119,"Question Name":"Async Iterator","Topic":"Async JS","Sub-Topic":"Async Iteration","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Netflix, Google","Pattern Used":"for-await-of + Symbol.asyncIterator","Concepts Required":"Async iterators, Generators","Brute Force Approach":"","Optimized Approach":"[Symbol.asyncIterator] returning {next: async fn}","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":120,"Question Name":"Scheduler / Job Queue","Topic":"Async JS / Design","Sub-Topic":"Task Scheduling","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Stripe","Pattern Used":"Priority Queue / Event Loop","Concepts Required":"Min-heap, Promises, Timers","Brute Force Approach":"setTimeout only","Optimized Approach":"Priority queue + concurrency slots","Time Complexity":"O(log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":121,"Question Name":"Todo App (Machine Coding)","Topic":"Machine Coding","Sub-Topic":"CRUD + State","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every FE company","Pattern Used":"State + Event Delegation","Concepts Required":"State, DOM, CRUD","Brute Force Approach":"Re-render all on change","Optimized Approach":"Minimal re-render, event delegation","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":122,"Question Name":"Kanban Board","Topic":"Machine Coding","Sub-Topic":"Drag & Drop + State","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Swiggy, Razorpay","Pattern Used":"DnD + State Machine","Concepts Required":"DragEvent, State, DOM","Brute Force Approach":"Static HTML","Optimized Approach":"Drag API + dynamic state management","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":123,"Question Name":"Shopping Cart","Topic":"Machine Coding","Sub-Topic":"State + Computation","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Flipkart","Pattern Used":"State + Derived Values","Concepts Required":"State, Events, DOM","Brute Force Approach":"Alert-based","Optimized Approach":"Reactive state with totals","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":124,"Question Name":"Accordion Component","Topic":"Machine Coding","Sub-Topic":"Toggle State","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Zomato","Pattern Used":"Single-open State","Concepts Required":"DOM, Events, Classes","Brute Force Approach":"Show/hide all","Optimized Approach":"One-open toggle pattern","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":125,"Question Name":"Modal / Dialog","Topic":"Machine Coding","Sub-Topic":"Overlay + Focus Trap","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Razorpay","Pattern Used":"Focus Trap + Backdrop","Concepts Required":"DOM, Accessibility, Events","Brute Force Approach":"No focus trap","Optimized Approach":"Focus trap + keyboard + backdrop click","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":126,"Question Name":"Tabs Component","Topic":"Machine Coding","Sub-Topic":"State + Routing","Difficulty":"Easy","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every FE company","Pattern Used":"Active Index State","Concepts Required":"State, DOM, Events","Brute Force Approach":"Inline styles","Optimized Approach":"Data-attributes + CSS classes","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":127,"Question Name":"Pagination Component","Topic":"Machine Coding","Sub-Topic":"Math + State","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Amazon","Pattern Used":"Page Math + Slice","Concepts Required":"Math.ceil, Array.slice","Brute Force Approach":"Hardcoded","Optimized Approach":"Dynamic page buttons with ellipsis","Time Complexity":"O(n)","Space Complexity":"O(page_size)","Status":"Not Attempted"},{"#":128,"Question Name":"File Explorer Tree","Topic":"Machine Coding","Sub-Topic":"Recursive Rendering","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Atlassian","Pattern Used":"Recursive Tree","Concepts Required":"Recursion, DOM, State","Brute Force Approach":"Flat list","Optimized Approach":"Recursive node rendering with toggle","Time Complexity":"O(n)","Space Complexity":"O(depth)","Status":"Not Attempted"},{"#":129,"Question Name":"Real-time Search Filter","Topic":"Machine Coding","Sub-Topic":"Debounce + Filter","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Swiggy","Pattern Used":"Debounce + Array.filter","Concepts Required":"Debounce, Closures, Filter","Brute Force Approach":"Eager filter every keypress","Optimized Approach":"Debounce + filter on value","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":130,"Question Name":"Form Validation","Topic":"Machine Coding","Sub-Topic":"Regex + State","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every FE company","Pattern Used":"Validators + Error State","Concepts Required":"Regex, State, Events","Brute Force Approach":"HTML5 only","Optimized Approach":"Custom validators + live feedback","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":131,"Question Name":"Implement Redux from scratch","Topic":"Design Patterns / State","Sub-Topic":"State Management","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Amazon, Meesho","Pattern Used":"createStore pattern","Concepts Required":"Closures, Reducers, Observers","Brute Force Approach":"Global vars","Optimized Approach":"createStore(reducer) with subscribe/dispatch","Time Complexity":"O(n)","Space Complexity":"O(state_size)","Status":"Not Attempted"},{"#":132,"Question Name":"Implement React useState","Topic":"Advanced JS / Hooks","Sub-Topic":"State Hooks","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Flipkart","Pattern Used":"Closure + Re-render Queue","Concepts Required":"Closures, Queues","Brute Force Approach":"Global variable","Optimized Approach":"Closure over state + dispatcher queue","Time Complexity":"O(1)","Space Complexity":"O(hooks_count)","Status":"Not Attempted"},{"#":133,"Question Name":"Virtual DOM from scratch","Topic":"DOM","Sub-Topic":"Tree Diffing","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta","Pattern Used":"createElement + patch","Concepts Required":"Recursion, DOM, Keys","Brute Force Approach":"innerHTML","Optimized Approach":"createElement(type,props,children) + diff + patch","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":134,"Question Name":"Implement Router (SPA)","Topic":"DOM / Browser","Sub-Topic":"History API","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Flipkart, Razorpay","Pattern Used":"History API + Pattern Match","Concepts Required":"History API, Regex routing","Brute Force Approach":"Location.href","Optimized Approach":"pushState + popstate event + route match","Time Complexity":"O(n routes)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":135,"Question Name":"Service Worker Caching","Topic":"Browser APIs","Sub-Topic":"PWA / Caching","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Flipkart","Pattern Used":"Cache-first / Network-first","Concepts Required":"Service Workers, Cache API","Brute Force Approach":"No caching","Optimized Approach":"SW install/fetch with cache strategies","Time Complexity":"O(1)","Space Complexity":"O(cache_size)","Status":"Not Attempted"},{"#":136,"Question Name":"Web Worker for Heavy Computation","Topic":"Browser APIs","Sub-Topic":"Concurrency","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Amazon","Pattern Used":"Offload to Worker","Concepts Required":"Web Workers, postMessage","Brute Force Approach":"Main thread blocking","Optimized Approach":"Worker + postMessage/onmessage","Time Complexity":"O(task)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":137,"Question Name":"IndexedDB CRUD","Topic":"Browser APIs","Sub-Topic":"Client Storage","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"IDBOpenRequest pattern","Concepts Required":"IndexedDB, Promises","Brute Force Approach":"localStorage","Optimized Approach":"Promisified IDB wrapper","Time Complexity":"O(1)","Space Complexity":"O(db_size)","Status":"Not Attempted"},{"#":138,"Question Name":"Implement fetch with timeout","Topic":"Async JS / Network","Sub-Topic":"AbortController","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Razorpay","Pattern Used":"AbortController + Race","Concepts Required":"AbortController, Promise.race","Brute Force Approach":"setTimeout reject only","Optimized Approach":"AbortController + signal + race","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":139,"Question Name":"Implement fetch Retry with Exponential Backoff","Topic":"Async JS / Network","Sub-Topic":"Error Handling","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Stripe, Amazon","Pattern Used":"Recursive + Delay","Concepts Required":"Recursion, Promises, setTimeout","Brute Force Approach":"Fixed retry","Optimized Approach":"Exponential delay 2^attempt * base","Time Complexity":"O(retries)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":140,"Question Name":"Build REST API with Express (Node)","Topic":"Node.js","Sub-Topic":"Backend","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Zomato","Pattern Used":"MVC Pattern","Concepts Required":"Express, Routes, Middleware","Brute Force Approach":"Monolithic","Optimized Approach":"Controller-Service-Route separation","Time Complexity":"O(request)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":141,"Question Name":"JWT Auth Middleware","Topic":"Node.js","Sub-Topic":"Authentication","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Razorpay, Paytm","Pattern Used":"Verify + Decode","Concepts Required":"JWT, Middleware, Error handling","Brute Force Approach":"No auth","Optimized Approach":"verify token, attach user, call next()","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":142,"Question Name":"Build a Rate Limiter (Redis)","Topic":"Node.js","Sub-Topic":"Backend Design","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Stripe, Uber, Google","Pattern Used":"Sliding Window Log","Concepts Required":"Redis, Node, Timestamps","Brute Force Approach":"In-memory only","Optimized Approach":"Redis ZADD + ZRANGEBYSCORE window","Time Complexity":"O(log n)","Space Complexity":"O(window)","Status":"Not Attempted"},{"#":143,"Question Name":"WebSocket Real-time Chat","Topic":"Node.js / DOM","Sub-Topic":"Real-time","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Swiggy, Razorpay","Pattern Used":"WS Server + Client","Concepts Required":"WebSocket, Events, Node.js","Brute Force Approach":"Polling","Optimized Approach":"ws server + client onmessage/send","Time Complexity":"O(1)","Space Complexity":"O(clients)","Status":"Not Attempted"},{"#":144,"Question Name":"Build GraphQL Resolver","Topic":"Node.js","Sub-Topic":"Backend","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Razorpay","Pattern Used":"Type + Resolver","Concepts Required":"GraphQL, Resolvers, DataLoader","Brute Force Approach":"REST only","Optimized Approach":"Schema + resolvers + context","Time Complexity":"O(query)","Space Complexity":"O(fields)","Status":"Not Attempted"},{"#":145,"Question Name":"Implement Middleware Pipeline","Topic":"Node.js","Sub-Topic":"Function Composition","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Zomato, Swiggy","Pattern Used":"Compose chain","Concepts Required":"Function composition, Arrays","Brute Force Approach":"Monolithic","Optimized Approach":"compose([m1,m2,m3]) \u2192 next()-based chain","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":146,"Question Name":"Balanced Parentheses (Generate)","Topic":"Strings / Recursion","Sub-Topic":"Backtracking","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#22","Company Asked In":"Amazon, Google","Pattern Used":"Backtracking with counters","Concepts Required":"Recursion, Backtracking","Brute Force Approach":"Brute all strings","Optimized Approach":"Track open/close count, prune invalid","Time Complexity":"O(4^n/\u221an)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":147,"Question Name":"Permutation in String","Topic":"Strings","Sub-Topic":"Sliding Window","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#567","Company Asked In":"Amazon, Google","Pattern Used":"Fixed-size Sliding Window","Concepts Required":"Sliding window, Freq map","Brute Force Approach":"Brute all permutations","Optimized Approach":"Fixed window freq match","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":148,"Question Name":"Top K Frequent Elements","Topic":"Arrays / Heap","Sub-Topic":"Heap","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#347","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Min-Heap / Bucket Sort","Concepts Required":"Heap, Hash Map","Brute Force Approach":"Sort by freq","Optimized Approach":"Heap of size K / Bucket sort","Time Complexity":"O(n log k)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":149,"Question Name":"Find K Closest Points to Origin","Topic":"Arrays / Heap","Sub-Topic":"Heap","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#973","Company Asked In":"Amazon, Meta","Pattern Used":"Max-Heap of size K","Concepts Required":"Heap, Euclidean distance","Brute Force Approach":"Sort all","Optimized Approach":"Max-heap of size K","Time Complexity":"O(n log k)","Space Complexity":"O(k)","Status":"Not Attempted"},{"#":150,"Question Name":"Sliding Window Maximum","Topic":"Arrays","Sub-Topic":"Deque","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#239","Company Asked In":"Amazon, Google","Pattern Used":"Monotonic Deque","Concepts Required":"Deque, Sliding window","Brute Force Approach":"Brute O(nk)","Optimized Approach":"Monotonic deque O(n)","Time Complexity":"O(n)","Space Complexity":"O(k)","Status":"Not Attempted"},{"#":151,"Question Name":"Serialize & Deserialize Binary Tree","Topic":"DSA / Trees","Sub-Topic":"BFS/DFS","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#297","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Level-order Encode/Decode","Concepts Required":"BFS, String parsing","Brute Force Approach":"JSON stringify","Optimized Approach":"BFS serialize + split/parse deserialize","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":152,"Question Name":"Lowest Common Ancestor","Topic":"DSA / Trees","Sub-Topic":"Tree Traversal","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#236","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"Recursive DFS","Concepts Required":"Trees, Recursion","Brute Force Approach":"Brute path comparison","Optimized Approach":"Recursive: return node if found in subtree","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":153,"Question Name":"Word Ladder","Topic":"DSA / Graphs","Sub-Topic":"BFS Shortest Path","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#127","Company Asked In":"Amazon, Google","Pattern Used":"BFS Level by Level","Concepts Required":"BFS, Graph, String manipulation","Brute Force Approach":"DFS TLE","Optimized Approach":"BFS with word set","Time Complexity":"O(m\u00b2*n)","Space Complexity":"O(m*n)","Status":"Not Attempted"},{"#":154,"Question Name":"Alien Dictionary","Topic":"DSA / Graphs","Sub-Topic":"Topological Sort","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#269","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Build Graph + Kahn's BFS","Concepts Required":"Topo sort, Cycle detection","Brute Force Approach":"Brute","Optimized Approach":"Build graph from adjacent pairs + Kahn's","Time Complexity":"O(C) C=total chars","Space Complexity":"O(1) 26 chars","Status":"Not Attempted"},{"#":155,"Question Name":"Kth Largest in Stream","Topic":"DSA / Heap","Sub-Topic":"Min-Heap","Difficulty":"Easy","Platform":"LeetCode","Problem No./Link":"#703","Company Asked In":"Amazon, Google","Pattern Used":"Min-Heap of size K","Concepts Required":"Heaps","Brute Force Approach":"Sort on each add","Optimized Approach":"Min-heap size K, root = Kth largest","Time Complexity":"O(log k)","Space Complexity":"O(k)","Status":"Not Attempted"},{"#":156,"Question Name":"Design Twitter Feed","Topic":"DSA / Design","Sub-Topic":"Heap + HashMap","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#355","Company Asked In":"Amazon, Twitter","Pattern Used":"Max-Heap + Following Map","Concepts Required":"Heaps, Hash Maps, Design","Brute Force Approach":"","Optimized Approach":"postTweet/getNewsFeed/follow/unfollow","Time Complexity":"O(n log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":157,"Question Name":"Find Median from Data Stream","Topic":"DSA / Heap","Sub-Topic":"Two Heaps","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#295","Company Asked In":"Amazon, Google, Meta","Pattern Used":"Two Heaps Balance","Concepts Required":"Max-heap, Min-heap","Brute Force Approach":"Sort on each add","Optimized Approach":"Two heaps (max-low, min-high) balanced","Time Complexity":"O(log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":158,"Question Name":"Interval Scheduling Maximization","Topic":"DSA / Greedy","Sub-Topic":"Greedy","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#435","Company Asked In":"Amazon, Google","Pattern Used":"Sort by End + Greedy","Concepts Required":"Greedy, Intervals, Sorting","Brute Force Approach":"DP","Optimized Approach":"Sort by end, greedily pick non-overlapping","Time Complexity":"O(n log n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":159,"Question Name":"Jump Game","Topic":"DSA / Greedy","Sub-Topic":"Greedy","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#55","Company Asked In":"Amazon, Google","Pattern Used":"Max Reach Greedy","Concepts Required":"Greedy, DP","Brute Force Approach":"DP O(n\u00b2)","Optimized Approach":"Track maxReach, check if i > maxReach","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":160,"Question Name":"Unique Paths","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#62","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"DP Grid","Concepts Required":"DP, Math (combinations)","Brute Force Approach":"Recursion","Optimized Approach":"DP table or math C(m+n-2, m-1)","Time Complexity":"O(m*n)","Space Complexity":"O(m*n)","Status":"Not Attempted"},{"#":161,"Question Name":"Regular Expression Matching","Topic":"Strings / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#10","Company Asked In":"Google, Meta","Pattern Used":"2D DP","Concepts Required":"DP, String matching","Brute Force Approach":"Backtrack TLE","Optimized Approach":"2D DP table for pattern/text","Time Complexity":"O(m*n)","Space Complexity":"O(m*n)","Status":"Not Attempted"},{"#":162,"Question Name":"Edit Distance (Levenshtein)","Topic":"Strings / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#72","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"2D DP","Concepts Required":"DP","Brute Force Approach":"Recursion TLE","Optimized Approach":"2D DP: insert/delete/replace transitions","Time Complexity":"O(m*n)","Space Complexity":"O(m*n)","Status":"Not Attempted"},{"#":163,"Question Name":"Longest Common Subsequence","Topic":"Strings / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#1143","Company Asked In":"Amazon, Google, Dropbox","Pattern Used":"2D DP","Concepts Required":"DP","Brute Force Approach":"Recursion","Optimized Approach":"DP: match\u2192diagonal+1 else max(top,left)","Time Complexity":"O(m*n)","Space Complexity":"O(m*n)","Status":"Not Attempted"},{"#":164,"Question Name":"0/1 Knapsack","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"GeeksForGeeks","Problem No./Link":"GFG/Knapsack","Company Asked In":"Amazon, Microsoft","Pattern Used":"2D DP Table","Concepts Required":"DP","Brute Force Approach":"Recursion","Optimized Approach":"dp[i][w] = max(skip, take) if w>=wt[i]","Time Complexity":"O(n*W)","Space Complexity":"O(n*W)","Status":"Not Attempted"},{"#":165,"Question Name":"Subset Sum Problem","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"GeeksForGeeks","Problem No./Link":"GFG/SubsetSum","Company Asked In":"Amazon, Flipkart","Pattern Used":"Boolean DP","Concepts Required":"DP, Backtracking","Brute Force Approach":"Backtrack","Optimized Approach":"dp[i][sum] boolean table","Time Complexity":"O(n*sum)","Space Complexity":"O(n*sum)","Status":"Not Attended"},{"#":166,"Question Name":"Longest Increasing Subsequence","Topic":"DSA / DP","Sub-Topic":"Dynamic Programming","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#300","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"DP / Patience Sort","Concepts Required":"DP, Binary Search","Brute Force Approach":"O(n\u00b2) DP","Optimized Approach":"Binary search patience sort O(n log n)","Time Complexity":"O(n log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":167,"Question Name":"Valid Sudoku","Topic":"DSA / Arrays","Sub-Topic":"Hash Set","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#36","Company Asked In":"Amazon, Microsoft","Pattern Used":"Hash Set per row/col/box","Concepts Required":"Hash Sets, 2D arrays","Brute Force Approach":"Brute triple loop","Optimized Approach":"One-pass with 3 sets","Time Complexity":"O(81)=O(1)","Space Complexity":"O(81)=O(1)","Status":"Not Attempted"},{"#":168,"Question Name":"N-Queens Problem","Topic":"DSA / Backtracking","Sub-Topic":"Backtracking","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#51","Company Asked In":"Amazon, Google","Pattern Used":"Backtrack + Safety Check","Concepts Required":"Backtracking, Sets","Brute Force Approach":"Brute force","Optimized Approach":"Row-by-row backtrack with col/diag sets","Time Complexity":"O(n!)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":169,"Question Name":"Implement Trie","Topic":"DSA / Trie","Sub-Topic":"Trie","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#208","Company Asked In":"Amazon, Google, Microsoft","Pattern Used":"Node + Children Map","Concepts Required":"Trie, Hash Map","Brute Force Approach":"Linear search per query","Optimized Approach":"TrieNode with children[26] + insert/search/startsWith","Time Complexity":"O(m) per op","Space Complexity":"O(total_chars)","Status":"Not Attempted"},{"#":170,"Question Name":"Search Suggestions (Trie)","Topic":"DSA / Trie","Sub-Topic":"Trie","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#1268","Company Asked In":"Amazon","Pattern Used":"Trie + DFS Suggestions","Concepts Required":"Trie, DFS","Brute Force Approach":"Filter array each time","Optimized Approach":"Trie prefix navigate + DFS for top-3","Time Complexity":"O(m+suggestions)","Space Complexity":"O(total_chars)","Status":"Not Attempted"},{"#":171,"Question Name":"Dijkstra's Algorithm","Topic":"DSA / Graphs","Sub-Topic":"Shortest Path","Difficulty":"Hard","Platform":"LeetCode","Problem No./Link":"#743 / Custom","Company Asked In":"Amazon, Google, Uber","Pattern Used":"Min-Heap + Relaxation","Concepts Required":"Min-heap, Graphs, Greedy","Brute Force Approach":"BFS (unweighted only)","Optimized Approach":"Min-heap (priority queue) + dist array","Time Complexity":"O((V+E) log V)","Space Complexity":"O(V+E)","Status":"Not Attempted"},{"#":172,"Question Name":"Union-Find (Disjoint Set)","Topic":"DSA / Graphs","Sub-Topic":"Graph Connectivity","Difficulty":"Medium","Platform":"LeetCode","Problem No./Link":"#684 / Custom","Company Asked In":"Amazon, Google","Pattern Used":"Path Compression + Union by Rank","Concepts Required":"Union-Find, Graphs","Brute Force Approach":"BFS/DFS per query","Optimized Approach":"find() with path compression + union by rank","Time Complexity":"O(\u03b1(n)) \u2248 O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":173,"Question Name":"Maximum Flow (Ford-Fulkerson)","Topic":"DSA / Graphs","Sub-Topic":"Graph Flow","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Amazon","Pattern Used":"BFS Augmenting Paths","Concepts Required":"Graphs, BFS, Residual graph","Brute Force Approach":"Greedy flow","Optimized Approach":"BFS find path + augment flow","Time Complexity":"O(V*E\u00b2)","Space Complexity":"O(V+E)","Status":"Not Attempted"},{"#":174,"Question Name":"Implement Heap from scratch","Topic":"DSA / Heap","Sub-Topic":"Data Structure","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Amazon","Pattern Used":"Array-based Heap","Concepts Required":"Heaps, Indexing","Brute Force Approach":"Using sort","Optimized Approach":"Array heap with heapifyUp/Down","Time Complexity":"O(log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":175,"Question Name":"Segment Tree","Topic":"DSA / Advanced","Sub-Topic":"Range Queries","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Competitive","Pattern Used":"Build + Query + Update","Concepts Required":"Trees, Prefix sums","Brute Force Approach":"Brute range loop","Optimized Approach":"Build O(n) + query/update O(log n)","Time Complexity":"O(log n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":176,"Question Name":"Consistent Hashing","Topic":"System Design / Node","Sub-Topic":"Distributed Systems","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Google, Uber","Pattern Used":"Virtual Nodes + Ring","Concepts Required":"Hash ring, Sorted map, Virtual nodes","Brute Force Approach":"Modulo hashing","Optimized Approach":"Hash ring + virtual nodes + binary search","Time Complexity":"O(log n)","Space Complexity":"O(n*vnodes)","Status":"Not Attempted"},{"#":177,"Question Name":"Design URL Shortener","Topic":"System Design","Sub-Topic":"Backend Design","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Google, TinyURL","Pattern Used":"Base62 + HashMap","Concepts Required":"Base62, Counter, Hash Map","Brute Force Approach":"UUID only","Optimized Approach":"Counter \u2192 Base62 encoding + collision check","Time Complexity":"O(1)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":178,"Question Name":"Design Notification System","Topic":"System Design","Sub-Topic":"Pub/Sub + Queue","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Razorpay","Pattern Used":"Pub-Sub + Worker Queue","Concepts Required":"Message queues, WebSockets","Brute Force Approach":"Direct DB calls","Optimized Approach":"Pub-sub bus + async workers + delivery","Time Complexity":"O(1) publish","Space Complexity":"O(n subs)","Status":"Not Attempted"},{"#":179,"Question Name":"Design File Upload System","Topic":"System Design / Node","Sub-Topic":"Streaming + Chunking","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon S3, Google Drive","Pattern Used":"Chunked Upload + S3","Concepts Required":"Streams, Multipart, Presigned URLs","Brute Force Approach":"Single upload","Optimized Approach":"Multipart upload + presigned URLs + reassembly","Time Complexity":"O(file/chunk)","Space Complexity":"O(chunk)","Status":"Not Attempted"},{"#":180,"Question Name":"Build CLI Tool (Node)","Topic":"Node.js","Sub-Topic":"Process / Streams","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Atlassian","Pattern Used":"process.argv + Streams","Concepts Required":"Node.js streams, process, fs","Brute Force Approach":"Sync file reads","Optimized Approach":"Stream-based processing + argv parsing","Time Complexity":"O(n)","Space Complexity":"O(chunk)","Status":"Not Attempted"},{"#":181,"Question Name":"Implement Map for async tasks","Topic":"Async JS","Sub-Topic":"Async Patterns","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Amazon","Pattern Used":"Promise.all + map","Concepts Required":"async/await, Promise.all","Brute Force Approach":"Sequential await in loop","Optimized Approach":"map \u2192 Promise.all for parallel","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":182,"Question Name":"Sequential vs Parallel Async","Topic":"Async JS","Sub-Topic":"Async Patterns","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every company","Pattern Used":"await in loop vs Promise.all","Concepts Required":"Event loop, Concurrency","Brute Force Approach":"N/A \u2013 concept","Optimized Approach":"await in for-loop (seq) vs Promise.all (parallel)","Time Complexity":"O(n) seq / O(1) parallel","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":183,"Question Name":"Error Boundary Concept (React-like)","Topic":"Advanced JS","Sub-Topic":"Error Handling","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Flipkart","Pattern Used":"try/catch + componentDidCatch","Concepts Required":"Error handling, React lifecycle","Brute Force Approach":"No catching","Optimized Approach":"Class + getDerivedStateFromError","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":184,"Question Name":"Implement useEffect from scratch","Topic":"Advanced JS / Hooks","Sub-Topic":"React Hooks","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta","Pattern Used":"Deps comparison + cleanup","Concepts Required":"Closures, Deps array, Cleanup fns","Brute Force Approach":"Re-run always","Optimized Approach":"Shallow compare deps + run/cleanup","Time Complexity":"O(n deps)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":185,"Question Name":"Implement useMemo from scratch","Topic":"Advanced JS / Hooks","Sub-Topic":"React Hooks","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Meta, Flipkart","Pattern Used":"Deps + cached value","Concepts Required":"Closures, Deps comparison","Brute Force Approach":"Recompute always","Optimized Approach":"Store value + deps, recompute if deps changed","Time Complexity":"O(n deps)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":186,"Question Name":"Code Splitting Concept","Topic":"Performance","Sub-Topic":"Optimization","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Flipkart","Pattern Used":"Dynamic import()","Concepts Required":"import(), Webpack, Lazy loading","Brute Force Approach":"N/A \u2013 concept","Optimized Approach":"import('./Module').then() or React.lazy","Time Complexity":"O(1)","Space Complexity":"O(chunk)","Status":"Not Attempted"},{"#":187,"Question Name":"Critical Rendering Path","Topic":"Performance / DOM","Sub-Topic":"Browser Internals","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta, Flipkart","Pattern Used":"Parse\u2192Style\u2192Layout\u2192Paint\u2192Composite","Concepts Required":"CSSOM, DOM, Reflow","Brute Force Approach":"","Optimized Approach":"Minimize reflow: batch DOM, use transform","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":188,"Question Name":"Memory Leaks in JS","Topic":"Performance / Advanced","Sub-Topic":"Memory Management","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every company","Pattern Used":"GC Roots + Retained","Concepts Required":"GC, WeakRef, Event listeners","Brute Force Approach":"","Optimized Approach":"Detach listeners, clear timers, WeakMap","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"},{"#":189,"Question Name":"Intersection Observer API","Topic":"DOM / Performance","Sub-Topic":"Browser APIs","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Swiggy, Flipkart","Pattern Used":"Observer + Threshold","Concepts Required":"IntersectionObserver, Lazy load","Brute Force Approach":"scroll event","Optimized Approach":"new IntersectionObserver(cb, opts).observe(el)","Time Complexity":"O(1)","Space Complexity":"O(observed)","Status":"Not Attempted"},{"#":190,"Question Name":"CSS-in-JS Styled Components clone","Topic":"DOM / Advanced","Sub-Topic":"Style Injection","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Razorpay, Meesho","Pattern Used":"Template Literal + <style> injection","Concepts Required":"Tagged templates, CSSStyleSheet API","Brute Force Approach":"Inline styles only","Optimized Approach":"Generate class hash + inject CSS rule","Time Complexity":"O(1) per component","Space Complexity":"O(rules)","Status":"Not Attempted"},{"#":191,"Question Name":"Build a simple Bundler","Topic":"Node.js / Advanced","Sub-Topic":"AST / Modules","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Atlassian, Google","Pattern Used":"Dependency Graph + Topological","Concepts Required":"AST, Module graph, Topo sort","Brute Force Approach":"","Optimized Approach":"Parse imports \u2192 dep graph \u2192 topo bundle","Time Complexity":"O(V+E)","Space Complexity":"O(V+E)","Status":"Not Attempted"},{"#":192,"Question Name":"Implement require() (CommonJS)","Topic":"Node.js","Sub-Topic":"Module System","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Atlassian","Pattern Used":"Module cache + vm.runInThisContext","Concepts Required":"Module system, vm, fs","Brute Force Approach":"","Optimized Approach":"Cache map + wrapper fn + module.exports","Time Complexity":"O(1) cached","Space Complexity":"O(modules)","Status":"Not Attempted"},{"#":193,"Question Name":"Tail Call Optimization","Topic":"Advanced JS","Sub-Topic":"Recursion","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google","Pattern Used":"Accumulator Parameter","Concepts Required":"TCO, Recursion","Brute Force Approach":"Standard recursion","Optimized Approach":"Pass accumulator, enable strict mode TCO","Time Complexity":"O(n)","Space Complexity":"O(1) with TCO","Status":"Not Attempted"},{"#":194,"Question Name":"Trampoline Function","Topic":"Advanced JS","Sub-Topic":"Recursion","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"Return Thunk + Loop","Concepts Required":"Trampolining, Closures","Brute Force Approach":"Recursive TLE","Optimized Approach":"While loop calling returned thunks","Time Complexity":"O(n)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":195,"Question Name":"Abstract Syntax Tree (AST) Basics","Topic":"Advanced JS / Compilers","Sub-Topic":"Parsing","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Atlassian","Pattern Used":"Tokenize \u2192 Parse \u2192 AST","Concepts Required":"Lexer, Parser, Tree","Brute Force Approach":"","Optimized Approach":"Write simple tokenizer + recursive descent","Time Complexity":"O(n)","Space Complexity":"O(n)","Status":"Not Attempted"},{"#":196,"Question Name":"Microservices Communication (Node)","Topic":"System Design / Node","Sub-Topic":"Backend Architecture","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Amazon, Uber, Zomato","Pattern Used":"REST/gRPC/Message Queue","Concepts Required":"Service mesh, Event-driven, Queue","Brute Force Approach":"Direct DB per service","Optimized Approach":"Circuit breaker + async messaging","Time Complexity":"O(1)","Space Complexity":"O(n services)","Status":"Not Attempted"},{"#":197,"Question Name":"CSRF & XSS Prevention","Topic":"Security","Sub-Topic":"Web Security","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Every company","Pattern Used":"CSP Headers + CSRF tokens","Concepts Required":"HTTP headers, Same-origin, CORS","Brute Force Approach":"No validation","Optimized Approach":"SameSite cookies + CSRF token + CSP header","Time Complexity":"O(1)","Space Complexity":"O(1)","Status":"Not Attempted"},{"#":198,"Question Name":"OAuth 2.0 Flow","Topic":"Security / Node","Sub-Topic":"Authentication","Difficulty":"Medium","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Amazon, Stripe","Pattern Used":"Authorization Code Flow","Concepts Required":"OAuth, JWT, PKCE","Brute Force Approach":"Basic auth only","Optimized Approach":"Auth code \u2192 token exchange \u2192 resource access","Time Complexity":"O(1)","Space Complexity":"O(tokens)","Status":"Not Attempted"},{"#":199,"Question Name":"Build Test Framework (Jest-like)","Topic":"Advanced JS / Testing","Sub-Topic":"Testing","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Atlassian, Google","Pattern Used":"describe/it/expect closures","Concepts Required":"Closures, Error handling, Assertions","Brute Force Approach":"console.log tests","Optimized Approach":"describe()/it() closures + expect() matchers","Time Complexity":"O(tests)","Space Complexity":"O(tests)","Status":"Not Attempted"},{"#":200,"Question Name":"JavaScript Engine Internals (V8)","Topic":"Advanced JS","Sub-Topic":"Engine Internals","Difficulty":"Hard","Platform":"Custom / Interview","Problem No./Link":"Custom","Company Asked In":"Google, Meta","Pattern Used":"JIT, Hidden Classes, GC","Concepts Required":"JIT compilation, Hidden classes, Orinoco GC","Brute Force Approach":"N/A \u2013 concept","Optimized Approach":"Understand + write V8-friendly code patterns","Time Complexity":"","Space Complexity":"","Status":"Not Attempted"}];
+
+// Init stats
+const solved = QUESTIONS.filter(q => q.Status === 'Solved').length;
+const easy = QUESTIONS.filter(q => q.Difficulty === 'Easy').length;
+const med = QUESTIONS.filter(q => q.Difficulty === 'Medium').length;
+const hard = QUESTIONS.filter(q => q.Difficulty === 'Hard').length;
+document.getElementById('solved-count').textContent = solved;
+document.getElementById('easy-count').textContent = easy;
+document.getElementById('med-count').textContent = med;
+document.getElementById('hard-count').textContent = hard;
+
+// Topic filter options
+const topics = [...new Set(QUESTIONS.map(q => q.Topic.split('/')[0].trim()))].sort();
+const topicSel = document.getElementById('topic-filter');
+topics.forEach(t => {
+  const opt = document.createElement('option');
+  opt.value = t;
+  opt.textContent = t;
+  topicSel.appendChild(opt);
+});
+
+// State
+let searchVal = '';
+let diffFilter = '';
+let topicFilter = '';
+let statusFilter = '';
+let sortCol = '#';
+let sortDir = 1;
+
+function getFiltered() {
+  return QUESTIONS.filter(q => {
+    if (diffFilter && q.Difficulty !== diffFilter) return false;
+    if (topicFilter && !q.Topic.startsWith(topicFilter)) return false;
+    if (statusFilter && q.Status !== statusFilter) return false;
+    if (searchVal) {
+      const s = searchVal.toLowerCase();
+      return (
+        q['Question Name'].toLowerCase().includes(s) ||
+        q.Topic.toLowerCase().includes(s) ||
+        (q['Company Asked In'] || '').toLowerCase().includes(s) ||
+        (q['Pattern Used'] || '').toLowerCase().includes(s) ||
+        (q['Sub-Topic'] || '').toLowerCase().includes(s) ||
+        (q['Concepts Required'] || '').toLowerCase().includes(s)
+      );
+    }
+    return true;
+  }).sort((a, b) => {
+    let av = a[sortCol] ?? '', bv = b[sortCol] ?? '';
+    if (sortCol === '#') { av = +av; bv = +bv; }
+    if (av < bv) return -sortDir;
+    if (av > bv) return sortDir;
+    return 0;
+  });
+}
+
+function statusClass(s) {
+  if (s === 'Solved') return 'status-Solved';
+  return 'status-na';
+}
+function statusIcon(s) {
+  if (s === 'Solved') return '✓';
+  if (s === 'Not Attempted') return '○';
+  return '~';
+}
+function statusColor(s) {
+  if (s === 'Solved') return 'var(--solved)';
+  return 'var(--notattempted)';
+}
+
+function render() {
+  const filtered = getFiltered();
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('empty');
+  const info = document.getElementById('results-info');
+  info.innerHTML = `Showing <span>${filtered.length}</span> of <span>200</span> questions`;
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map(q => `
+    <tr onclick="openModal(${q['#']})">
+      <td class="num">${q['#']}</td>
+      <td class="qname">${q['Question Name']}</td>
+      <td><span class="topic-badge">${q.Topic.split('/')[0].trim()}</span></td>
+      <td style="color:var(--muted);font-size:0.75rem">${q['Sub-Topic'] || '–'}</td>
+      <td><span class="diff-badge diff-${q.Difficulty}">${q.Difficulty}</span></td>
+      <td>
+        <span class="status-badge" style="color:${statusColor(q.Status)}">
+          <span class="status-dot" style="background:${statusColor(q.Status)}"></span>
+          ${q.Status}
+        </span>
+      </td>
+      <td class="companies">${(q['Company Asked In'] || '–').split(',').slice(0,3).join(', ')}</td>
+      <td style="font-size:0.75rem;color:var(--muted);max-width:160px">${q['Pattern Used'] || '–'}</td>
+      <td class="complexity">${q['Time Complexity'] || '–'}</td>
+      <td class="complexity">${q['Space Complexity'] || '–'}</td>
+    </tr>
+  `).join('');
+}
+
+// Sort
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) sortDir *= -1; else { sortCol = col; sortDir = 1; }
+    document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+    th.classList.add('sorted');
+    th.textContent = th.textContent.replace(' ↑','').replace(' ↓','');
+    th.textContent += (sortDir === 1 ? ' ↑' : ' ↓');
+    render();
+  });
+});
+
+// Filters
+document.getElementById('search').addEventListener('input', e => { searchVal = e.target.value; render(); });
+document.getElementById('topic-filter').addEventListener('change', e => { topicFilter = e.target.value; render(); });
+document.getElementById('status-filter').addEventListener('change', e => { statusFilter = e.target.value; render(); });
+
+document.querySelectorAll('.chip[data-diff]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chip[data-diff]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    diffFilter = btn.dataset.diff;
+    render();
+  });
+});
+
+// Modal
+function openModal(num) {
+  const q = QUESTIONS.find(x => x['#'] === num);
+  if (!q) return;
+  const content = document.getElementById('modal-content');
+  const linkVal = q['Problem No./Link'] || '';
+  let linkHTML = '–';
+  if (linkVal.includes('lc.com') || linkVal.includes('leetcode')) {
+    const url = linkVal.includes('http') ? linkVal : 'https://' + linkVal.replace(/.*lc\.com/, 'leetcode.com');
+    linkHTML = `<a href="${url}" target="_blank" class="modal-link">${linkVal} ↗</a>`;
+  } else if (linkVal) {
+    linkHTML = `<span style="font-family:'Space Mono',monospace;font-size:0.78rem">${linkVal}</span>`;
+  }
+  content.innerHTML = `
+    <div class="modal-num">Question #${q['#']}</div>
+    <div class="modal-title">${q['Question Name']}</div>
+    <div class="modal-badges">
+      <span class="diff-badge diff-${q.Difficulty}">${q.Difficulty}</span>
+      <span class="topic-badge">${q.Topic}</span>
+      <span style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.72rem;color:${statusColor(q.Status)}">
+        <span style="width:7px;height:7px;border-radius:50%;background:${statusColor(q.Status)};display:inline-block"></span>
+        ${q.Status}
+      </span>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <div class="modal-field-label">Platform / Link</div>
+        <div class="modal-field-value">${q.Platform || '–'} &nbsp; ${linkHTML}</div>
+      </div>
+      <div class="modal-field">
+        <div class="modal-field-label">Sub-Topic</div>
+        <div class="modal-field-value">${q['Sub-Topic'] || '–'}</div>
+      </div>
+      <div class="modal-field full">
+        <div class="modal-field-label">Companies</div>
+        <div class="modal-field-value">${q['Company Asked In'] || '–'}</div>
+      </div>
+      <div class="modal-field">
+        <div class="modal-field-label">Pattern Used</div>
+        <div class="modal-field-value">${q['Pattern Used'] || '–'}</div>
+      </div>
+      <div class="modal-field">
+        <div class="modal-field-label">Concepts Required</div>
+        <div class="modal-field-value">${q['Concepts Required'] || '–'}</div>
+      </div>
+      <div class="modal-field">
+        <div class="modal-field-label">Time Complexity</div>
+        <div class="modal-field-value" style="font-family:'Space Mono',monospace;color:var(--accent3)">${q['Time Complexity'] || '–'}</div>
+      </div>
+      <div class="modal-field">
+        <div class="modal-field-label">Space Complexity</div>
+        <div class="modal-field-value" style="font-family:'Space Mono',monospace;color:var(--accent3)">${q['Space Complexity'] || '–'}</div>
+      </div>
+      <div class="modal-field full">
+        <div class="modal-field-label">Brute Force Approach</div>
+        <div class="modal-field-value">${q['Brute Force Approach'] || '–'}</div>
+      </div>
+      <div class="modal-field full">
+        <div class="modal-field-label">Optimized Approach</div>
+        <div class="modal-field-value">${q['Optimized Approach'] || '–'}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+document.getElementById('modal-close').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.remove('open');
+});
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal-overlay').classList.remove('open');
+});
+
+render();
+</script>
+</body>
+</html>
